@@ -12,8 +12,9 @@ echo.
 
 where py >nul 2>nul
 if errorlevel 1 goto nopy
-py -3.12 -c "import sys, tkinter" >nul 2>nul
-if errorlevel 1 goto nopy
+set "PYOK="
+for /f "delims=" %%i in ('py -3.12 -c "import sys,tkinter;print(sys.version_info[0]*100+sys.version_info[1])" 2^>nul') do set "PYOK=%%i"
+if not "%PYOK%"=="312" goto nopy
 
 if not exist ".buildenv\Scripts\python.exe" (
     echo [1/4] Membuat lingkungan build terpisah ^(.buildenv^)...

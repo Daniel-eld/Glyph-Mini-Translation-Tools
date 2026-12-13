@@ -3,6 +3,7 @@
 # Dipakai lewat build_exe.bat:  python -m PyInstaller --noconfirm --clean glyph.spec
 import importlib.util
 import os
+import sysconfig
 
 from PyInstaller.utils.hooks import collect_all
 
@@ -63,6 +64,31 @@ for _dll in ("msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomi
     if os.path.exists(_p):
         binaries.append((_p, "."))
         print("[glyph.spec] ikut dibawa:", _dll)
+
+
+
+def collect_libs_dirs(site_dirs):
+    """DLL pendamping paket 'delvewheel' (sentencepiece, numpy, dll.).
+    Wheel-nya menaruh DLL di folder  NAMA.libs  DI LUAR folder paket, dan __init__.py paket itu
+    mencarinya di sebelah folder paketnya. collect_all() tidak mengambilnya, akibatnya exe gagal
+    dengan "DLL load failed while importing _sentencepiece" walau VC++ sudah terpasang."""
+    found = []
+    for site in site_dirs:
+        if not site or not os.path.isdir(site):
+            continue
+        for name in sorted(os.listdir(site)):
+            d = os.path.join(site, name)
+            if name.endswith(".libs") and os.path.isdir(d):
+                for f in sorted(os.listdir(d)):
+                    if f.lower().endswith(".dll"):
+                        found.append((os.path.join(d, f), name))
+    return found
+
+
+_paths = sysconfig.get_paths()
+for _src, _dest in collect_libs_dirs(sorted({_paths.get("purelib"), _paths.get("platlib")} - {None})):
+    binaries.append((_src, _dest))
+    print("[glyph.spec] DLL pendamping paket:", _dest + "/" + os.path.basename(_src))
 
 a = Analysis(
     ["Glyph.pyw"],

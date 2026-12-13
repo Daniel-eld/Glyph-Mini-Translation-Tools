@@ -45,7 +45,8 @@ B. CARA PAKAI
 C. KALAU ADA MASALAH
 =====================================================================
 - "Failed to load Python DLL"  -> folder _internal tidak ikut atau zip belum diekstrak. Lihat A1-A2.
-- Terjemahan: "DLL load failed ... _sentencepiece" -> pasang VC++ Redistributable (A4), restart.
+- Terjemahan: "DLL load failed ... _sentencepiece" -> pasang VC++ Redistributable (A4), RESTART komputer.
+  Glyph.exe --selftest menampilkan baris "DLL runtime VC++": [GAGAL] = penyebabnya itu.
 - Glyph.exe --selftest menunjukkan bagian mana yang rusak (hasil juga di glyph_selftest.txt).
 - Error program dicatat di pinyin_error.log (sefolder dengan Glyph.exe).
 - Tidak ada ikon di tray: cek panah kecil ^ di dekat jam. Kalau tetap tidak ada, jalankan

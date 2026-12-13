@@ -716,7 +716,13 @@ class Translator:
                           + exe + "\nPasang untuk Python itu:\n"
                           + '"' + py + '" -m pip install argostranslate')
         if self.state == "badlib":
-            return None, ("Argos terpasang tetapi gagal dimuat:\n" + self.import_error
+            hint = ""
+            if "DLL load failed" in self.import_error:
+                hint = ("\n\nKemungkinan: (1) Visual C++ Redistributable (x64) belum terpasang: pasang lalu "
+                        "RESTART komputer\nhttps://aka.ms/vs/17/release/vc_redist.x64.exe\n"
+                        "(2) isi folder _internal tidak lengkap: ekstrak ulang zip, atau build ulang.\n"
+                        "Jalankan  Glyph.exe --selftest  untuk melihat bagian mana yang rusak.")
+            return None, ("Argos terpasang tetapi gagal dimuat:\n" + self.import_error + hint
                           + "\n(detail lengkap ada di pinyin_error.log)")
         if self.model is None:
             return None, ("Model Mandarin-Inggris belum ada dan gagal diunduh. "
@@ -1525,10 +1531,20 @@ def run_selftest():
         lambda: "/".join(__import__("jieba").lcut("我喜欢学习中文")))
     chk("kamus cedict_ts.u8", lambda: "%.1f MB di %s" % (os.path.getsize(CEDICT_FILE) / 1e6, CEDICT_FILE))
     chk("logo glyph_logo.png", lambda: LOGO_FILE if os.path.exists(LOGO_FILE) else 1 / 0)
+    def dll(name):
+        ctypes.WinDLL(name)
+        return ""
+
+    for d in ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll"):
+        chk("DLL runtime VC++: " + d, lambda d=d: dll(d))
     chk("OCR: winocr", lambda: imp("winocr"))
     chk("OCR: winrt media.ocr", lambda: imp("winrt.windows.media.ocr"))
+    chk("Terjemahan: sentencepiece", lambda: imp("sentencepiece"))
+    chk("Terjemahan: ctranslate2", lambda: imp("ctranslate2"))
     chk("Terjemahan: argostranslate", lambda: imp("argostranslate.translate"))
     rows.append("")
+    rows.append("[GAGAL] pada 'DLL runtime VC++' = pasang Visual C++ Redistributable (x64), restart:")
+    rows.append("        https://aka.ms/vs/17/release/vc_redist.x64.exe")
     rows.append("[GAGAL] pada OCR/Terjemahan = fitur itu tidak aktif, Glyph tetap jalan.")
     rows.append("[GAGAL] pada pypinyin/jieba/pystray/tkinter/PIL/kamus = bagian inti, build perlu diperbaiki.")
     text = "\n".join(rows)
