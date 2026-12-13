@@ -1,0 +1,30 @@
+PANDUAN MEMBUAT Glyph.exe  (untuk pembuat: Daniel)
+Dikerjakan SEKALI di satu komputer Windows. Hasilnya bisa dibagikan ke perangkat lain.
+
+SYARAT KOMPUTER BUILD
+- Windows 10/11 64-bit, internet, ruang kosong sekitar 6 GB.
+- Python 3.12 (harus 3.12, bukan 3.13 atau lebih baru), dengan tkinter.
+  Belum ada? Command Prompt:  py install 3.12
+  atau:  winget install --id Python.Python.3.12 -e
+  atau unduh: https://www.python.org/downloads/release/python-3120/
+  (centang "Add python.exe to PATH" dan "py launcher"). Setelah memasang, tutup dan buka ulang jendela.
+
+LANGKAH
+1. Klik kanan zip > Extract All. Jangan dijalankan dari dalam zip.
+2. Klik dua kali  build_exe.bat . Tunggu 10-30 menit sampai muncul "SELESAI". Jangan ditutup.
+3. Hasil: folder  dist\Glyph  (isinya Glyph.exe + _internal). Ukuran bisa 1-2 GB.
+4. Tes:  dist\Glyph\Glyph.exe --selftest   (semua [OK] = siap).
+5. Bagikan: zip SELURUH folder dist\Glyph (bukan Glyph.exe saja), kirim ke perangkat lain,
+   lalu ikuti README_Glyph.txt di dalam folder itu (bagian A untuk pasang, D untuk copot).
+
+BUILD ULANG / UPDATE
+- Ubah Glyph.pyw lalu jalankan build_exe.bat lagi. Folder .buildenv dipakai ulang, jadi lebih cepat.
+- Ganti nama pembuat: ubah baris  AUTHOR = "Daniel"  di Glyph.pyw (info versi exe ada di glyph_version.txt).
+
+KALAU BUILD GAGAL
+- Foto/salin pesan error di jendela build. Pesan "Python 3.12 belum ditemukan" = pasang Python (lihat atas).
+
+CATATAN
+- Berkas lama (Install_Glyph.bat, Jalankan_Glyph.bat, Cek_Glyph.bat, setup_glyph.py, requirements*.txt,
+  README_Glyph.txt) adalah cara pasang versi lama dengan Python. build_exe.bat memakai requirements*.txt,
+  jadi jangan dihapus. Versi exe tidak memerlukan yang lain.

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.buildenv/
+
+# PyInstaller (glyph.spec SENGAJA ikut di-commit, jangan di-ignore)
+build/
+dist/
+
+# Berkas yang dibuat Glyph saat berjalan
+pinyin_error.log
+glyph_selftest.txt
+glyph_check.txt
+
+# Arsip hasil build: dibagikan lewat GitHub Releases, bukan di repo
+*.zip
+
+# Windows / editor
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
