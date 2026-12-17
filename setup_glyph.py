@@ -6,7 +6,11 @@ Bagian inti (pinyin, kamus, tray) dipasang dulu. OCR dan terjemahan kalimat bers
 opsional: kalau salah satunya gagal, Glyph tetap bisa dipakai tanpa fitur itu.
 
 Pakai lewat Install_Glyph.bat. Opsi: --uninstall, --no-translate, --no-ocr,
---autostart / --no-autostart, --no-shortcuts
+--autostart / --no-autostart, --no-shortcuts, --no-venv
+
+Mode terbatas (--no-venv, dipakai Install_Glyph_Terbatas.bat): tanpa .venv, paket dipasang
+ke profil pengguna (pip --user) memakai Python yang sudah ada. Mode ini juga dipakai
+otomatis kalau .venv tidak bisa dibuat (mis. diblokir kebijakan komputer).
 """
 import argparse
 import os
@@ -19,6 +23,8 @@ VENV = os.path.join(HERE, ".venv")
 APP = os.path.join(HERE, "Glyph.pyw")
 ICON = os.path.join(HERE, "glyph.ico")
 IS_WIN = os.name == "nt"
+NO_VENV = False  # True = mode terbatas (tanpa .venv, pip --user)
+MARKER = os.path.join(HERE, ".glyph_python.txt")  # mencatat pythonw.exe yang dipakai mode terbatas
 
 MODEL_CODE = '''
 import argostranslate.package as pkg, argostranslate.translate as tr
@@ -51,6 +57,15 @@ def venv_exe(name):
     return os.path.join(VENV, "Scripts" if IS_WIN else "bin", name + (".exe" if IS_WIN else ""))
 
 
+def pythonw_exe():
+    """pythonw.exe untuk menjalankan Glyph: dari .venv, atau (mode terbatas) milik Python yang ada."""
+    if not NO_VENV:
+        return venv_exe("pythonw")
+    exe = sys.executable
+    cand = os.path.join(os.path.dirname(exe), "pythonw" + (".exe" if IS_WIN else ""))
+    return cand if os.path.exists(cand) else exe
+
+
 def run(cmd, timeout=None):
     return subprocess.run(cmd, cwd=HERE, timeout=timeout).returncode
 
@@ -71,8 +86,10 @@ def ensure_venv():
 
 def pip_install(py, req, label):
     say(f"Memasang {label} (butuh internet)...")
-    return run([py, "-m", "pip", "install", "--disable-pip-version-check",
-                "-r", os.path.join(HERE, req)]) == 0
+    cmd = [py, "-m", "pip", "install", "--disable-pip-version-check"]
+    if NO_VENV:
+        cmd.append("--user")
+    return run(cmd + ["-r", os.path.join(HERE, req)]) == 0
 
 
 def import_error(py, module):
@@ -106,7 +123,7 @@ def q(path):
 
 
 def make_shortcut(folder, label):
-    pythonw = venv_exe("pythonw")
+    pythonw = pythonw_exe()
     cmd = (f"$d=[Environment]::GetFolderPath('{folder}');"
            f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'Glyph.lnk'));"
            f"$s.TargetPath='{q(pythonw)}';$s.Arguments='\"{q(APP)}\"';"
@@ -128,6 +145,10 @@ def uninstall():
     if IS_WIN:
         remove_shortcuts()
     shutil.rmtree(VENV, ignore_errors=True)
+    try:
+        os.remove(MARKER)
+    except OSError:
+        pass
     say("Selesai. Folder Glyph tidak dihapus: hapus sendiri kalau tidak dipakai lagi.\n"
         "Model terjemahan yang diunduh Argos disimpan di folder data pengguna Windows, "
         "bukan di folder Glyph.")
@@ -144,6 +165,7 @@ def ask(question, default=False):
 
 
 def main():
+    global NO_VENV
     ap = argparse.ArgumentParser()
     ap.add_argument("--uninstall", action="store_true")
     ap.add_argument("--no-translate", action="store_true")
@@ -151,6 +173,8 @@ def main():
     ap.add_argument("--autostart", action="store_true")
     ap.add_argument("--no-autostart", action="store_true")
     ap.add_argument("--no-shortcuts", action="store_true")
+    ap.add_argument("--no-venv", action="store_true",
+                    help="mode terbatas: tanpa .venv, pip --user")
     ap.add_argument("--test-mode", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
     try:
@@ -175,16 +199,24 @@ def main():
         say("[GAGAL] Glyph.pyw tidak ada. Pastikan zip sudah di-EXTRACT (jangan dijalankan dari dalam zip).")
         return 1
 
-    step(2, total, "Menyiapkan lingkungan Python terpisah")
-    py = ensure_venv()
-    if not py:
-        say("[GAGAL] Tidak bisa membuat lingkungan .venv. Pasang ulang Python 3.12 dari python.org.")
-        return 1
-    run([py, "-m", "pip", "install", "--upgrade", "pip", "--disable-pip-version-check", "-q"])
+    step(2, total, "Menyiapkan lingkungan Python")
+    NO_VENV = args.no_venv
+    py = None
+    if not NO_VENV:
+        py = ensure_venv()
+        if not py:
+            say("[!!] .venv tidak bisa dibuat (mungkin diblokir kebijakan komputer). "
+                "Beralih ke mode terbatas: tanpa .venv, paket dipasang ke profil pengguna (pip --user).")
+            NO_VENV = True
+    if NO_VENV:
+        py = sys.executable
+        say("Mode terbatas: memakai Python yang sudah ada, tanpa .venv (pip --user).")
+    else:
+        run([py, "-m", "pip", "install", "--upgrade", "pip", "--disable-pip-version-check", "-q"])
 
     step(3, total, "Memasang komponen inti (pinyin, jieba, ikon tray)")
     if not pip_install(py, "requirements.txt", "komponen inti"):
-        say("[GAGAL] Komponen inti tidak terpasang. Periksa koneksi internet, proxy kantor, "
+        say("[GAGAL] Komponen inti tidak terpasang. Periksa koneksi internet, proxy jaringan, "
             "atau antivirus yang memblokir pip, lalu jalankan Install_Glyph.bat lagi.")
         return 1
 
@@ -221,6 +253,18 @@ def main():
         say("\n[GAGAL] Ada komponen inti yang belum beres (lihat tanda [GAGAL] di atas). "
             "Shortcut tidak dibuat. Perbaiki sesuai petunjuk, lalu jalankan Install_Glyph.bat lagi.")
         return 1
+    if NO_VENV:
+        try:
+            with open(MARKER, "w", encoding="utf-8") as f:
+                f.write(pythonw_exe())
+        except OSError as e:
+            say("[!!] Gagal mencatat lokasi Python (" + str(e) + "). Jalankan_Glyph.bat tidak akan bisa "
+                "dipakai; pakai shortcut Desktop.")
+    elif os.path.exists(MARKER):
+        try:
+            os.remove(MARKER)
+        except OSError:
+            pass
     if IS_WIN and not args.no_shortcuts:
         make_shortcut("Desktop", "Desktop")
         make_shortcut("Programs", "Start Menu")
@@ -230,7 +274,7 @@ def main():
     say("\nSelesai. Buka Glyph lewat shortcut di Desktop, atau Jalankan_Glyph.bat.")
     say("Kalau ada masalah nanti: jalankan Cek_Glyph.bat.")
     if IS_WIN and not args.no_shortcuts and ask("Jalankan Glyph sekarang?", default=True):
-        subprocess.Popen([venv_exe("pythonw"), APP], cwd=HERE, creationflags=0x00000008 | 0x00000200)
+        subprocess.Popen([pythonw_exe(), APP], cwd=HERE, creationflags=0x00000008 | 0x00000200)
     return 0
 
 

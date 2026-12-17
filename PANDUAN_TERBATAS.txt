@@ -1,0 +1,52 @@
+GLYPH VERSI PYTHON UNTUK KOMPUTER YANG DIBATASI / DESKTOP CLOUD  |  dibuat oleh Daniel
+Untuk lingkungan yang tidak boleh menjalankan .exe tapi sudah punya Python.
+
+APA YANG DIBUTUHKAN
+- Python 3.12 (skrip pemasang memeriksa versi ini). Harus ada tkinter.
+  Cek di Command Prompt:   py -3.12 -c "import tkinter; print('ok')"
+  Tidak ada Python? Minta IT memasang Python 3.12, atau pasang sendiri dari python.org dengan
+  "Install Now" (per pengguna, tidak butuh hak administrator) bila kebijakan komputer itu mengizinkan.
+- Ruang kosong sekitar 3 GB di profil pengguna, dan akses internet SEKALI untuk pemasangan.
+- Akses ke alamat ini (kalau IT memakai daftar izin / proxy):
+    pypi.org  dan  files.pythonhosted.org      -> mengunduh paket Python (pip)
+    raw.githubusercontent.com                  -> indeks model terjemahan
+    argos-net.com                              -> berkas model terjemahan Mandarin-Inggris
+  Setelah terpasang, Glyph bekerja offline. Setahu saya dari kodenya, Glyph tidak mengirim
+  teks yang kamu baca ke internet. Jaringan hanya dipakai untuk unduhan paket dan model di atas.
+
+LANGKAH PASANG
+1. Ekstrak zip ke folder yang TIDAK terhapus saat logout, mis. di Documents atau drive yang
+   tersimpan. (Di desktop cloud yang direset tiap sesi, folder di Temp/drive sementara akan hilang.)
+   Jangan dijalankan dari dalam zip. Hindari nama folder yang berspasi.
+2. Klik dua kali  Install_Glyph_Terbatas.bat . Ini memasang TANPA .venv (pip --user) memakai
+   Python yang sudah ada, jadi tidak ada program baru yang dijalankan dari folder pengguna.
+   Tunggu sampai selesai (bisa 10-30 menit; unduhan terbesar ada di terjemahan kalimat).
+   Kalau pemasangan lengkap (.venv) lancar di komputer itu, Install_Glyph.bat biasa juga boleh dipakai;
+   kalau .venv diblokir, skrip otomatis beralih ke mode ini.
+3. Buka Glyph: shortcut di Desktop, atau klik dua kali  Jalankan_Glyph.bat .
+   Ikonnya muncul di system tray dekat jam di DALAM sesi desktop cloud itu.
+
+CARA PAKAI DI DESKTOP CLOUD
+- Glyph harus berjalan di dalam sesi desktop cloud (bukan di laptop lokal) supaya bisa membaca
+  teks dan layar di sesi itu. Ctrl+Shift+Z (pinyin) dan Ctrl+Shift+X (OCR) bekerja seperti biasa.
+- Kalau hotkey tidak bereaksi, klik dulu di jendela sesi remote supaya sesi itu yang aktif, lalu coba lagi.
+- OCR butuh paket bahasa Mandarin di Windows desktop cloud itu (Settings > Time & language >
+  Language > Chinese (Simplified) > Optical character recognition). Jika tidak boleh menambah bahasa,
+  minta IT, atau pakai pinyin dan terjemahan saja (tetap jalan tanpa OCR).
+
+KALAU ADA MASALAH
+- Klik dua kali  Cek_Glyph.bat . Hasilnya tampil dan tersimpan di glyph_check.txt.
+- pip gagal / "connection" / "proxy": akses ke pypi.org diblokir. Minta IT membukanya, atau mirror
+  internal organisasimu:   py -3.12 -m pip config set global.index-url https://ALAMAT-MIRROR/simple
+- "This program is blocked by group policy": Python atau pythonw diblokir (AppLocker).
+  Minta IT mengizinkan pythonw.exe dari folder instalasi Python.
+- Bagian terjemahan gagal tapi pinyin jalan: itu normal bila unduhan model diblokir; fitur lain tetap aktif.
+- Error program dicatat di pinyin_error.log (sefolder dengan Glyph.pyw).
+
+COPOT
+1. Tutup Glyph (klik kanan ikon tray > Keluar).
+2. Jalankan:   py -3.12 setup_glyph.py --uninstall   (menghapus shortcut dan catatan Python)
+3. Hapus folder Glyph.
+4. Opsional: paket yang dipasang ke profil ada di %APPDATA%\Python\Python312\site-packages
+   (angka mengikuti versi Python) dan model terjemahan di %USERPROFILE%\.local\share\argos-translate.
+   Hapus manual bila perlu; hati-hati kalau program lain memakai paket yang sama.

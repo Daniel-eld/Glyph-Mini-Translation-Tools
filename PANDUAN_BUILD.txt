@@ -26,5 +26,7 @@ KALAU BUILD GAGAL
 
 CATATAN
 - Paket ini khusus untuk MEMBUAT Glyph.exe. requirements*.txt dipakai build_exe.bat, jangan dihapus.
-- Komputer kantor / desktop cloud yang tidak boleh menjalankan .exe: pakai paket terpisah
-  Glyph_Python (Install_Glyph_Kantor.bat), bukan paket ini.
+- Komputer yang dibatasi / desktop cloud yang tidak boleh menjalankan .exe: pakai versi Python
+  (Install_Glyph_Terbatas.bat, lihat PANDUAN_TERBATAS.txt), bukan paket build ini.
+- Mau membagikan versi Python lewat Releases: zip berkas-berkas versi Python (lihat tabel "Isi folder"
+  di README.md) jadi Glyph-Python.zip.

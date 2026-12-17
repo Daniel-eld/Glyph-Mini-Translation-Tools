@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Glyph
+.buildenv/
+.glyph_python.txt
+glyph_check.txt
+glyph_selftest.txt
+pinyin_error.log
+!glyph.spec

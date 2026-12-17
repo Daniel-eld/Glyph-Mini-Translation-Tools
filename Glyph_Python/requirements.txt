@@ -1,4 +1,0 @@
-pypinyin>=0.50
-jieba>=0.42
-pystray>=0.19
-pillow>=10.0
