@@ -25,6 +25,6 @@ KALAU BUILD GAGAL
 - Foto/salin pesan error di jendela build. Pesan "Python 3.12 belum ditemukan" = pasang Python (lihat atas).
 
 CATATAN
-- Berkas lama (Install_Glyph.bat, Jalankan_Glyph.bat, Cek_Glyph.bat, setup_glyph.py, requirements*.txt,
-  README_Glyph.txt) adalah cara pasang versi lama dengan Python. build_exe.bat memakai requirements*.txt,
-  jadi jangan dihapus. Versi exe tidak memerlukan yang lain.
+- Paket ini khusus untuk MEMBUAT Glyph.exe. requirements*.txt dipakai build_exe.bat, jangan dihapus.
+- Komputer kantor / desktop cloud yang tidak boleh menjalankan .exe: pakai paket terpisah
+  Glyph_Python (Install_Glyph_Kantor.bat), bukan paket ini.
